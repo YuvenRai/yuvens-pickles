@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#123f2d" />
+    <title>Yuven's Pickles</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="announcement" id="siteAnnouncement">Free shipping on orders $45+ <span>•</span> Use YUVEN10 for 10% off <span>•</span> Small-batch &amp; brined fresh</div>
+
+    <header class="nav">
+      <button class="icon-button menu-button" aria-label="Open menu">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <a class="brand" href="#" aria-label="Yuven's Pickles home">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="pickle-shape"><i></i><i></i><i></i></span>
+        </span>
+        <span>YUVEN'S<br><strong>PICKLES</strong></span>
+      </a>
+      <nav class="nav-links" id="siteNavLinks" aria-label="Main navigation">
+        <a href="#pickle-shop">Shop all</a>
+        <a href="#story">Our story</a>
+        <a href="#bundles">Bundles</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="notification-button" id="notificationButton" aria-label="Open notifications and messages">
+          Notification <span id="notificationCount" hidden>0</span>
+        </button>
+        <button class="icon-button" aria-label="Search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+        </button>
+        <button class="owner-button" id="ownerButton" aria-label="Open owner dashboard">Owner</button>
+        <button class="cart-button" id="cartButton" aria-label="Open shopping cart">
+          <svg viewBox="0 0 24 24"><path d="M3 5h2l2.4 9.2a2 2 0 0 0 2 1.5h7.8a2 2 0 0 0 2-1.6L21 8H7"/><circle cx="10" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></svg>
+          <span id="cartCount">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">CRUNCH INTO SOMETHING GOOD</p>
+          <h1 id="siteHeroHeading">Big crunch.<br>Bright brine.</h1>
+          <p class="hero-text" id="siteHeroText">Bold, fridge-cold pickles made in small batches with garden-fresh ingredients and a little extra dill.</p>
+          <a class="primary-button" id="siteHeroButton" href="#shop">Shop the pickles <span>→</span></a>
+          <div class="proof">
+            <div class="faces" aria-hidden="true">
+              <span>J</span><span>M</span><span>A</span>
+            </div>
+            <div><strong>4.9 / 5</strong><small>from 240+ happy snackers</small></div>
+          </div>
+        </div>
+
+        <div class="hero-art" aria-label="Assorted jars of Yuven's Pickles">
+          <div class="burst burst-one"></div>
+          <div class="burst burst-two"></div>
+          <div class="jar jar-back">
+            <div class="lid"></div><div class="neck"></div>
+            <div class="glass">
+              <span class="slice s1"></span><span class="slice s2"></span><span class="slice s3"></span>
+              <div class="label"><b>YUVEN'S</b><strong>DILL</strong><em>PICKLES</em></div>
+            </div>
+          </div>
+          <div class="jar jar-front">
+            <div class="lid"></div><div class="neck"></div>
+            <div class="glass">
+              <span class="slice s1"></span><span class="slice s2"></span><span class="slice s3"></span><span class="slice s4"></span>
+              <div class="label"><b>YUVEN'S</b><strong>SPICY</strong><em>PICKLES</em></div>
+            </div>
+          </div>
+          <div class="pickle-chip chip-one"></div>
+          <div class="pickle-chip chip-two"></div>
+          <div class="pickle-chip chip-three"></div>
+        </div>
+      </section>
+
+      <section class="ticker" aria-label="Product qualities">
+        <span>SMALL BATCH</span><i>✦</i><span>REAL INGREDIENTS</span><i>✦</i><span>MAXIMUM CRUNCH</span><i>✦</i><span>MADE WITH LOVE</span>
+      </section>
+
+      <section class="shop-section" id="shop">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">FROM THE BRINE</p>
+            <h2>Meet the jars</h2>
+          </div>
+          <a href="#all">View all pickles <span>→</span></a>
+        </div>
+
+        <div class="product-grid">
+          <article class="product-card">
+            <span class="badge">BESTSELLER</span>
+            <div class="product-art dill-art">
+              <div class="mini-jar"><div class="lid"></div><div class="glass"><div class="label"><b>YUVEN'S</b><strong>DILL</strong><em>PICKLES</em></div></div></div>
+            </div>
+            <div class="product-info">
+              <div><h3>Classic Dill</h3><p>Garlicky, herby, perfectly crisp</p></div>
+              <button class="add-button" data-name="Classic Dill" aria-label="Add Classic Dill to cart">+$12</button>
+            </div>
+          </article>
+          <article class="product-card">
+            <span class="badge hot">HOT</span>
+            <div class="product-art spicy-art">
+              <div class="mini-jar"><div class="lid"></div><div class="glass"><div class="label red"><b>YUVEN'S</b><strong>SPICY</strong><em>PICKLES</em></div></div></div>
+            </div>
+            <div class="product-info">
+              <div><h3>Sweet Heat</h3><p>Sweet start, fiery finish</p></div>
+              <button class="add-button" data-name="Sweet Heat" aria-label="Add Sweet Heat to cart">+$14</button>
+            </div>
+          </article>
+          <article class="product-card">
+            <div class="product-art bread-art">
+              <div class="mini-jar"><div class="lid"></div><div class="glass"><div class="label yellow"><b>YUVEN'S</b><strong>BREAD &amp;</strong><em>BUTTER</em></div></div></div>
+            </div>
+            <div class="product-info">
+              <div><h3>Bread &amp; Butter</h3><p>Tangy, sweet, extra snappy</p></div>
+              <button class="add-button" data-name="Bread & Butter" aria-label="Add Bread and Butter to cart">+$13</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="story" id="story">
+        <div class="story-art">
+          <div class="story-label">YUVEN'S<br><strong>PICKLES</strong></div>
+        </div>
+        <div class="story-copy">
+          <p class="eyebrow">THE YUVEN WAY</p>
+          <h2>Pickles with personality.</h2>
+          <p>We keep it simple: great cucumbers, plenty of garlic, real spices, and absolutely no shortcuts. Every jar is packed by hand and brined for the perfect snap.</p>
+          <a class="text-link" href="#story">Get to know us <span>→</span></a>
+        </div>
+      </section>
+    </main>
+
+    <div class="cart-overlay" id="cartOverlay" hidden></div>
+    <aside class="cart-drawer" id="cartDrawer" aria-hidden="true" aria-label="Shopping cart">
+      <div class="cart-header">
+        <h2>Your cart <span id="drawerCount">(0)</span></h2>
+        <button class="drawer-close" id="drawerClose" aria-label="Close cart">×</button>
+      </div>
+      <div class="cart-items" id="cartItems">
+        <div class="empty-cart">
+          <span>🥒</span>
+          <h3>Your cart is empty</h3>
+          <p>Add a jar of crunch.</p>
+        </div>
+      </div>
+      <div class="cart-footer" id="cartFooter" hidden>
+        <form class="coupon-form" id="couponForm">
+          <label for="couponCode">Coupon code</label>
+          <div>
+            <input id="couponCode" type="text" maxlength="20" placeholder="Enter code" autocomplete="off">
+            <button type="submit">Apply</button>
+          </div>
+        </form>
+        <p class="coupon-message" id="couponMessage" role="status"></p>
+        <div class="applied-coupon-list" id="appliedCouponList"></div>
+        <div class="cart-total" id="discountRow" hidden><span id="discountLabel">YUVEN10 (10% off)</span><strong id="discountAmount">-$0</strong></div>
+        <div class="cart-total"><span>Total</span><strong id="cartTotal">$0</strong></div>
+        <button class="checkout-button" id="checkoutButton">Review order</button>
+      </div>
+    </aside>
+
+    <div class="checkout-overlay" id="checkoutOverlay" hidden>
+      <section class="checkout-panel" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+        <button class="checkout-close" id="checkoutClose" aria-label="Close checkout">×</button>
+        <div class="checkout-heading">
+          <p class="eyebrow">EMAIL CHECKOUT DEMO</p>
+          <h2 id="checkoutTitle">Review your order</h2>
+        </div>
+        <div class="checkout-layout">
+          <div class="checkout-fields">
+            <h3>Email confirmation</h3>
+            <p class="checkout-safety">Enter an email to preview the confirmation step. A cloud-hosted email and owner notification are sent; no payment is collected and no order is placed.</p>
+            <form id="approvalForm" class="approval-form">
+              <label>
+                Email address
+                <input type="email" id="checkoutEmail" autocomplete="email" required>
+              </label>
+              <button class="place-order-button" type="submit">Submit order preview</button>
+            </form>
+            <div class="demo-link-result" id="demoLinkResult" hidden>
+              <p><strong>Order preview submitted</strong></p>
+              <p class="checkout-safety">Cloud email and owner notification sent. No payment was made.</p>
+            </div>
+          </div>
+          <aside class="checkout-summary">
+            <h3>Order summary</h3>
+            <div id="checkoutItems"></div>
+            <div class="checkout-total"><span>Estimated total</span><strong id="checkoutTotal">$0</strong></div>
+            <button class="place-order-button" id="continueShopping" type="button">Continue shopping</button>
+          </aside>
+        </div>
+      </section>
+    </div>
+
+    <div class="owner-overlay" id="ownerOverlay" hidden>
+      <section class="owner-panel" role="dialog" aria-modal="true" aria-labelledby="ownerTitle">
+        <button class="owner-close" id="ownerClose" aria-label="Close owner dashboard">×</button>
+        <div id="pinView">
+          <p class="eyebrow">OWNER ACCESS</p>
+          <h2 id="ownerTitle">Enter your PIN</h2>
+          <form id="pinForm" class="owner-form">
+            <label>PIN
+              <input id="ownerPin" type="password" inputmode="numeric" maxlength="5" autocomplete="off" required>
+            </label>
+            <p class="owner-message" id="pinMessage" role="status"></p>
+            <button type="submit">Unlock dashboard</button>
+          </form>
+        </div>
+        <div id="ownerDashboard" hidden>
+          <p class="eyebrow">COUPON DASHBOARD</p>
+          <h2>Create a coupon</h2>
+          <div class="owner-tabs" role="tablist" aria-label="Owner dashboard tabs">
+            <button type="button" class="owner-tab active" data-owner-tab="coupon" role="tab">Coupons</button>
+            <button type="button" class="owner-tab" data-owner-tab="safety" role="tab">Safety &amp; activity</button>
+            <button type="button" class="owner-tab" data-owner-tab="website" role="tab">Website</button>
+            <button type="button" class="owner-tab" data-owner-tab="messages" role="tab">Messages</button>
+          </div>
+          <section class="owner-tab-panel" data-owner-panel="coupon">
+          <div class="owner-stats">
+            <div><strong id="visitCount">0</strong><span>Local visits</span></div>
+            <div><strong id="sessionCount">0</strong><span>Unique sessions</span></div>
+            <div><strong id="productCount">0</strong><span>Cart additions</span></div>
+          </div>
+          <form id="couponCreateForm" class="owner-form">
+            <label>Discount percentage
+              <input id="couponPercent" type="number" min="1" max="99" value="10" required>
+            </label>
+            <label>Number available
+              <input id="couponQuantity" type="number" min="1" max="100000" value="10" required>
+            </label>
+            <label>How many codes
+              <input id="couponCountInput" type="number" min="1" max="100" value="1" required>
+            </label>
+            <button type="submit">Generate coupon code</button>
+          </form>
+          <div class="generated-coupon" id="generatedCoupon" hidden>
+            <span>Coupon code</span>
+            <strong id="generatedCouponCode"></strong>
+            <button type="button" id="copyCoupon" aria-label="Copy coupon code">Copy</button>
+          </div>
+          <div class="active-coupons">
+            <h3>Active coupons</h3>
+            <div id="activeCoupons"></div>
+          </div>
+          </section>
+          <section class="owner-tab-panel" data-owner-panel="safety" hidden>
+            <h3>Visitor safety &amp; activity</h3>
+            <div class="safety-summary">
+              <div><strong id="activeVisitorCount">0</strong><span>Visitors</span></div>
+              <div><strong id="blockedVisitorCount">0</strong><span>Blocked</span></div>
+            </div>
+            <div class="safety-session-list" id="safetySessionList">
+              <p class="coupon-message">No visitor activity yet.</p>
+            </div>
+          </section>
+          <section class="owner-tab-panel" data-owner-panel="website" hidden>
+          <form id="siteCustomizeForm" class="owner-form site-customize-form">
+            <h3>Website customization</h3>
+            <label>Announcement text
+              <input id="siteAnnouncementInput" maxlength="160">
+            </label>
+            <label>Hero heading
+              <input id="siteHeroHeadingInput" maxlength="80">
+            </label>
+            <label>Hero description
+              <input id="siteHeroTextInput" maxlength="220">
+            </label>
+            <label>Hero button text
+              <input id="siteHeroButtonTextInput" maxlength="40">
+            </label>
+            <label>Hero button link
+              <input id="siteHeroButtonLinkInput" maxlength="200" placeholder="#shop">
+            </label>
+            <label>Custom navigation label
+              <input id="siteNavLabelInput" maxlength="40" placeholder="New arrivals">
+            </label>
+            <label>Custom navigation link
+              <input id="siteNavLinkInput" maxlength="200" placeholder="#shop">
+            </label>
+            <label>Primary color
+              <input id="sitePrimaryColorInput" type="color" value="#123f2d">
+            </label>
+            <label>Accent color
+              <input id="siteAccentColorInput" type="color" value="#c7df58">
+            </label>
+            <button type="submit">Save website changes</button>
+            <button type="button" id="siteResetButton" class="owner-reset-button">Reset to original website</button>
+            <p class="owner-message" id="siteCustomizeMessage" role="status"></p>
+          </form>
+          </section>
+          <section class="owner-tab-panel" data-owner-panel="messages" hidden>
+          <div class="owner-messages">
+            <h3>Customer messages</h3>
+            <div id="ownerMessageThreads"></div>
+            <button type="button" id="deleteTestConversations" class="owner-delete-button">Delete test conversations</button>
+          </div>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="message-modal-overlay" id="messageModalOverlay" hidden>
+      <section class="message-modal" role="dialog" aria-modal="true" aria-labelledby="messageModalTitle">
+        <button class="message-modal-close" id="messageModalClose" aria-label="Close messages">×</button>
+        <p class="eyebrow">SHOP SUPPORT</p>
+        <h2 id="messageModalTitle">Messages</h2>
+        <p class="customer-session-id">Your customer ID: <strong id="shopCustomerId"></strong></p>
+        <div class="message-thread" id="shopMessageThread"></div>
+        <form class="message-form" id="shopMessageForm">
+          <label for="shopMessageInput">Send a message</label>
+          <div>
+            <input id="shopMessageInput" maxlength="1000" placeholder="Write a message or use #sessionID text..." required>
+            <button type="submit">Send</button>
+          </div>
+        </form>
+      </section>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>
