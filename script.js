@@ -194,7 +194,34 @@ async function loadSiteSettings() {
 
 let customerBlocked = false;
 let customerBlockReason = "";
-let customerUnblockedNotice = "";
+
+function getCustomerBlockNotices() {
+  try {
+    return JSON.parse(localStorage.getItem("yuvenCustomerBlockNotices") || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function saveCustomerBlockNotice(type, reason = "") {
+  const sessionId = getOrCreateAnalyticsSession();
+  const notices = getCustomerBlockNotices();
+  const latest = notices
+    .filter((notice) => notice.sessionId === sessionId)
+    .slice(-1)[0];
+  if (latest?.type === type) return;
+  notices.push({
+    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+    sessionId,
+    type,
+    reason,
+    timestamp: new Date().toISOString(),
+  });
+  localStorage.setItem(
+    "yuvenCustomerBlockNotices",
+    JSON.stringify(notices.slice(-100)),
+  );
+}
 
 async function loadBlockStatus() {
   try {
@@ -216,6 +243,10 @@ async function loadBlockStatus() {
         (!result.blocked.blocked_until ||
           new Date(result.blocked.blocked_until).getTime() > Date.now()),
       );
+      const reason = String(result.blocked?.reason || "").trim();
+      customerBlockReason = customerBlocked && reason && reason !== "Blocked by owner"
+        ? reason
+        : "";
       let previouslyBlocked = false;
       try {
         previouslyBlocked = localStorage.getItem("yuvenCustomerWasBlocked") === "true";
@@ -223,37 +254,19 @@ async function loadBlockStatus() {
         previouslyBlocked = false;
       }
       if (customerBlocked) {
-        customerUnblockedNotice = "";
-        try {
-          localStorage.removeItem("yuvenCustomerUnblockedNotice");
-        } catch {
-          // The notice remains unavailable in memory.
+        if (!previouslyBlocked) {
+          saveCustomerBlockNotice("blocked", customerBlockReason);
         }
       } else if (previouslyBlocked) {
-        customerUnblockedNotice = "You have been unblocked by the owner.";
-        try {
-          localStorage.setItem("yuvenCustomerUnblockedNotice", customerUnblockedNotice);
-        } catch {
-          // The notice remains available in the current page session.
-        }
-        toast.textContent = customerUnblockedNotice;
+        saveCustomerBlockNotice("unblocked");
+        toast.textContent = "You have been unblocked by the owner.";
         toast.classList.add("show");
-      } else {
-        try {
-          customerUnblockedNotice = localStorage.getItem("yuvenCustomerUnblockedNotice") || "";
-        } catch {
-          customerUnblockedNotice = "";
-        }
       }
       try {
         localStorage.setItem("yuvenCustomerWasBlocked", customerBlocked ? "true" : "false");
       } catch {
         // Block status remains available in memory for this page.
       }
-      const reason = String(result.blocked?.reason || "").trim();
-      customerBlockReason = customerBlocked && reason && reason !== "Blocked by owner"
-        ? reason
-        : "";
       shopMessageInput.disabled = customerBlocked;
       shopMessageInput.placeholder = customerBlocked
         ? customerBlockReason
@@ -301,28 +314,31 @@ function renderShopMessages(serverMessages) {
       byId.set(message.id, message);
     }
   });
-  const messages = [...byId.values()].sort((a, b) =>
+  const noticeMessages = getCustomerBlockNotices()
+    .filter((notice) => notice.sessionId === sessionId)
+    .map((notice) => ({ ...notice, sender: "block" }));
+  const messages = [...byId.values(), ...noticeMessages].sort((a, b) =>
     String(a.timestamp || "").localeCompare(String(b.timestamp || ""))
   );
-  const messageHtml = messages.map((message) => `
-      <div class="message-bubble ${message.sender === "owner" ? "owner-message" : "shop-message"}">
-        <small>${message.sender === "owner" ? "Owner" : "You"} · ${escapeHtml(message.timestamp)}</small>
-        <p>${escapeHtml(message.text)}</p>
-      </div>`).join("");
-  const blockedHtml = customerBlocked
-    ? `<div class="message-bubble blocked-message" role="status">
-        <small>Block</small>
-        <p>You have been blocked by the owner.${customerBlockReason ? `<br><strong>Reason:</strong> ${escapeHtml(customerBlockReason)}` : ""}</p>
-      </div>`
-    : "";
-  const unblockedHtml = !customerBlocked && customerUnblockedNotice
-    ? `<div class="message-bubble unblocked-message" role="status">
-        <small>Block</small>
-        <p>${escapeHtml(customerUnblockedNotice)}</p>
-      </div>`
-    : "";
-  shopMessageThread.innerHTML = messages.length || blockedHtml || unblockedHtml
-    ? `${messageHtml}${blockedHtml}${unblockedHtml}`
+  shopMessageThread.innerHTML = messages.length
+    ? messages.map((message) => {
+        if (message.sender === "block") {
+          return message.type === "blocked"
+            ? `<div class="message-bubble blocked-message" role="status">
+                <small>Block · ${escapeHtml(message.timestamp)}</small>
+                <p>You have been blocked by the owner.${message.reason ? `<br><strong>Reason:</strong> ${escapeHtml(message.reason)}` : ""}</p>
+              </div>`
+            : `<div class="message-bubble unblocked-message" role="status">
+                <small>Block · ${escapeHtml(message.timestamp)}</small>
+                <p>You have been unblocked by the owner.</p>
+              </div>`;
+        }
+        return `
+          <div class="message-bubble ${message.sender === "owner" ? "owner-message" : "shop-message"}">
+            <small>${message.sender === "owner" ? "Owner" : "You"} · ${escapeHtml(message.timestamp)}</small>
+            <p>${escapeHtml(message.text)}</p>
+          </div>`;
+      }).join("")
     : "<p class=\"message-empty\">Send a message and the owner can reply here.</p>";
   shopMessageThread.scrollTop = shopMessageThread.scrollHeight;
 }
