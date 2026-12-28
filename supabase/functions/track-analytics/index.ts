@@ -4,6 +4,23 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
+function generateBlockReply(text: string, reason = "") {
+  const normalized = text.trim().toLowerCase();
+  if (!normalized) return "Please tell me what you would like help with.";
+  if (/^(thanks?|thank you|ty)\b/.test(normalized)) return "You're welcome.";
+  if (/^(hi|hello|hey)\b/.test(normalized)) return "Hello! I'm Block. How can I help you?";
+  if (/^(sorry|apologies)\b/.test(normalized)) return "Understood. Thank you for your message.";
+  if (/^(why|reason|blocked)\b/.test(normalized) || normalized.includes("why am i blocked")) {
+    return reason
+      ? `The block reason is: ${reason}`
+      : "The owner blocked this session, but did not provide a reason.";
+  }
+  if (/\b(unblock|remove block|let me back)\b/.test(normalized)) {
+    return "I received your request to be unblocked. The owner will review it.";
+  }
+  return `I received your message: "${text.trim()}". A block assistant is here to help until the owner reviews your session.`;
+}
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -44,6 +61,30 @@ Deno.serve(async (request) => {
 
       if (!response.ok) {
         throw new Error(await response.text());
+      }
+
+      if (sender === "customer" && body.blockReply === true) {
+        const reason = String(activeBlock?.reason || "").trim();
+        const blockReplyText = generateBlockReply(text, reason);
+        const blockReply = {
+          id: `${id}-block`,
+          session_id: sessionId,
+          recipient_session_id: null,
+          sender: "block",
+          text: blockReplyText,
+          timestamp: new Date(Date.now() + 1).toISOString(),
+        };
+        const blockReplyResponse = await fetch(`${supabaseUrl}/rest/v1/messages`, {
+          method: "POST",
+          headers: {
+            apikey: serviceRoleKey,
+            Authorization: `Bearer ${serviceRoleKey}`,
+            "Content-Type": "application/json",
+            Prefer: "resolution=merge-duplicates,return=minimal",
+          },
+          body: JSON.stringify(blockReply),
+        });
+        if (!blockReplyResponse.ok) throw new Error(await blockReplyResponse.text());
       }
 
       return new Response(JSON.stringify({ success: true }), {
@@ -117,9 +158,10 @@ Deno.serve(async (request) => {
         });
       }
 
+      let activeBlock: { reason?: string; blocked_until?: string | null } | null = null;
       if (sender === "customer") {
         const blockResponse = await fetch(
-          `${supabaseUrl}/rest/v1/blocked_sessions?session_id=eq.${encodeURIComponent(sessionId)}&select=session_id,blocked_until&limit=1`,
+          `${supabaseUrl}/rest/v1/blocked_sessions?session_id=eq.${encodeURIComponent(sessionId)}&select=session_id,reason,blocked_until&limit=1`,
           {
             headers: {
               apikey: serviceRoleKey,
@@ -129,7 +171,10 @@ Deno.serve(async (request) => {
         );
         if (!blockResponse.ok) throw new Error(await blockResponse.text());
         const blockedRows = await blockResponse.json();
-        if (blockedRows.length) {
+        activeBlock = blockedRows.find((row: { blocked_until?: string | null }) =>
+          !row.blocked_until || new Date(row.blocked_until).getTime() > Date.now(),
+        );
+        if (activeBlock && body.blockReply !== true) {
           return new Response(JSON.stringify({ error: "This customer session is blocked" }), {
             status: 403,
             headers: { ...corsHeaders, "Content-Type": "application/json" },

@@ -211,6 +211,29 @@ function getBlockNoticeCode(timestamp) {
   return `${year}-72-BLOCK:90:444.527Q6`;
 }
 
+function generateBlockReply(text, reason = "") {
+  const normalized = String(text).trim().toLowerCase();
+  if (!normalized) return "Please tell me what you would like help with.";
+  if (/^(thanks?|thank you|ty)\b/.test(normalized)) {
+    return "You're welcome.";
+  }
+  if (/^(hi|hello|hey)\b/.test(normalized)) {
+    return "Hello! I'm Block. How can I help you?";
+  }
+  if (/^(sorry|apologies)\b/.test(normalized)) {
+    return "Understood. Thank you for your message.";
+  }
+  if (/^(why|reason|blocked)\b/.test(normalized) || normalized.includes("why am i blocked")) {
+    return reason
+      ? `The block reason is: ${reason}`
+      : "The owner blocked this session, but did not provide a reason.";
+  }
+  if (/\b(unblock|remove block|let me back)\b/.test(normalized)) {
+    return "I received your request to be unblocked. The owner will review it.";
+  }
+  return `I received your message: "${String(text).trim()}". A block assistant is here to help until the owner reviews your session.`;
+}
+
 function saveCustomerBlockNotice(type, reason = "") {
   const sessionId = getOrCreateAnalyticsSession();
   const notices = getCustomerBlockNotices();
@@ -284,11 +307,11 @@ async function loadBlockStatus() {
       } catch {
         // Block status remains available in memory for this page.
       }
-      shopMessageInput.disabled = customerBlocked;
+      shopMessageInput.disabled = false;
       shopMessageInput.placeholder = customerBlocked
         ? customerBlockReason
-          ? `Blocked by owner: ${customerBlockReason}`
-          : "This session has been blocked by the owner."
+          ? `#block ${customerBlockReason}`
+          : "Use #block followed by your message"
         : "Write a message...";
       if (customerBlocked) {
         const blockMessage = customerBlockReason
@@ -340,6 +363,12 @@ function renderShopMessages(serverMessages) {
   shopMessageThread.innerHTML = messages.length
     ? messages.map((message) => {
         if (message.sender === "block") {
+          if (message.text) {
+            return `<div class="message-bubble blocked-message" role="status">
+              <small>Block · ${getBlockNoticeCode(message.timestamp)}</small>
+              <p>${escapeHtml(message.text)}</p>
+            </div>`;
+          }
           return message.type === "blocked"
             ? `<div class="message-bubble blocked-message" role="status">
                 <small>Block · ${getBlockNoticeCode(message.timestamp)}</small>
@@ -1268,15 +1297,55 @@ deleteTestConversations.addEventListener("click", async () => {
 
 shopMessageForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (customerBlocked) {
+  const text = shopMessageInput.value.trim();
+  if (customerBlocked && !/^#block(?:\s+|$)/i.test(text)) {
     toast.textContent = customerBlockReason
       ? `You have been blocked by the owner. Reason: ${customerBlockReason}`
       : "You have been blocked by the owner.";
     toast.classList.add("show");
     return;
   }
-  const text = shopMessageInput.value.trim();
   if (!text) return;
+
+  if (customerBlocked) {
+    const customerText = text.replace(/^#block(?:\s+|$)/i, "").trim();
+    if (!customerText) {
+      toast.textContent = "Type a message after #block.";
+      toast.classList.add("show");
+      return;
+    }
+    const customerMessage = {
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+      sessionId: getOrCreateAnalyticsSession(),
+      sender: "customer",
+      text: customerText,
+      timestamp: new Date().toISOString(),
+    };
+    const blockReply = {
+      id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-block`,
+      sessionId: getOrCreateAnalyticsSession(),
+      sender: "block",
+      text: generateBlockReply(customerText, customerBlockReason),
+      timestamp: new Date(Date.now() + 1).toISOString(),
+    };
+    saveMessage(customerMessage);
+    saveMessage(blockReply);
+    shopMessageInput.value = "";
+
+    try {
+      await fetch(`${SUPABASE_URL}/functions/v1/track-analytics`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+        },
+        body: JSON.stringify({ action: "message", pin: "56990", blockReply: true, message: customerMessage }),
+      });
+    } catch {
+      // The local conversation remains available.
+    }
+    return;
+  }
 
   const message = {
     id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
