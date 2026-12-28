@@ -203,7 +203,13 @@ function getCustomerBlockNotices() {
   }
 }
 
-const BLOCK_NOTICE_CODE = "2026-72-BLOCK:90:444.527Q6";
+function getBlockNoticeCode(timestamp) {
+  const noticeDate = timestamp ? new Date(timestamp) : new Date();
+  const year = Number.isNaN(noticeDate.getTime())
+    ? new Date().getFullYear()
+    : noticeDate.getFullYear();
+  return `${year}-72-BLOCK:90:444.527Q6`;
+}
 
 function saveCustomerBlockNotice(type, reason = "") {
   const sessionId = getOrCreateAnalyticsSession();
@@ -336,11 +342,11 @@ function renderShopMessages(serverMessages) {
         if (message.sender === "block") {
           return message.type === "blocked"
             ? `<div class="message-bubble blocked-message" role="status">
-                <small>Block · ${BLOCK_NOTICE_CODE}</small>
+                <small>Block · ${getBlockNoticeCode(message.timestamp)}</small>
                 <p>You have been blocked by the owner.${message.reason ? `<br><strong>Reason:</strong> ${escapeHtml(message.reason)}` : ""}</p>
               </div>`
             : `<div class="message-bubble unblocked-message" role="status">
-                <small>Block · ${BLOCK_NOTICE_CODE}</small>
+                <small>Block · ${getBlockNoticeCode(message.timestamp)}</small>
                 <p>You have been unblocked by the owner.</p>
               </div>`;
         }
