@@ -314,9 +314,9 @@ async function loadBlockStatus() {
       } catch {
         // Block status remains available in memory for this page.
       }
-      shopMessageInput.disabled = customerBlocked;
+      shopMessageInput.disabled = false;
       shopMessageInput.placeholder = customerBlocked
-        ? "Messaging is disabled for this blocked session."
+        ? "Use #block followed by your message"
         : "Write a message...";
       if (customerBlocked) {
         const blockMessage = customerBlockReason
@@ -1329,6 +1329,35 @@ deleteTestConversations.addEventListener("click", async () => {
 shopMessageForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const text = shopMessageInput.value.trim();
+  const isBlockCommand = /^#block(?:\s+|$)/i.test(text);
+
+  if (isBlockCommand) {
+    const customerText = text.replace(/^#block(?:\s+|$)/i, "").trim();
+    if (!customerText) {
+      toast.textContent = "Type a message after #block.";
+      toast.classList.add("show");
+      return;
+    }
+    const customerMessage = {
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+      sessionId: getOrCreateAnalyticsSession(),
+      sender: "customer",
+      text: customerText,
+      timestamp: new Date().toISOString(),
+    };
+    const blockReply = {
+      id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-block`,
+      sessionId: getOrCreateAnalyticsSession(),
+      sender: "block",
+      text: generateBlockReply(customerText, customerBlockReason),
+      timestamp: new Date(Date.now() + 1).toISOString(),
+    };
+    saveMessage(customerMessage);
+    saveMessage(blockReply);
+    shopMessageInput.value = "";
+    return;
+  }
+
   if (customerBlocked) {
     toast.textContent = customerBlockReason
       ? `You have been blocked by the owner. Reason: ${customerBlockReason}`
