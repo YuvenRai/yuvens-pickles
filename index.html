@@ -78,7 +78,7 @@
           <div class="pickle-chip chip-one"></div>
           <div class="pickle-chip chip-two"></div>
           <div class="pickle-chip chip-three"></div>
-        </div>
+        </div> class="pickle-chip chip-four"></section>
       </section>
 
       <section class="ticker" aria-label="Product qualities">
@@ -162,6 +162,7 @@
           </div>
         </form>
         <p class="coupon-message" id="couponMessage" role="status"></p>
+        <p class="coupon-help">If you need more coupons, contact <a href="mailto:yuvenrai4@gmail.com">owner</a></p>
         <div class="applied-coupon-list" id="appliedCouponList"></div>
         <div class="cart-total" id="discountRow" hidden><span id="discountLabel">YUVEN10 (10% off)</span><strong id="discountAmount">-$0</strong></div>
         <div class="cart-total"><span>Total</span><strong id="cartTotal">$0</strong></div>
@@ -173,13 +174,13 @@
       <section class="checkout-panel" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
         <button class="checkout-close" id="checkoutClose" aria-label="Close checkout">×</button>
         <div class="checkout-heading">
-          <p class="eyebrow">EMAIL CHECKOUT DEMO</p>
+          <p class="eyebrow">EMAIL CHECKOUT</p>
           <h2 id="checkoutTitle">Review your order</h2>
         </div>
         <div class="checkout-layout">
           <div class="checkout-fields">
             <h3>Email confirmation</h3>
-            <p class="checkout-safety">Enter an email to preview the confirmation step. A cloud-hosted email and owner notification are sent; no payment is collected and no order is placed.</p>
+            <p class="checkout-safety">Enter an email to use the confirmation step. A cloud-hosted email and owner notification are sent; no payment is collected and no order is placed.</p>
             <form id="approvalForm" class="approval-form">
               <label>
                 Email address
@@ -213,11 +214,11 @@
               <input id="ownerPin" type="password" inputmode="numeric" maxlength="5" autocomplete="off" required>
             </label>
             <p class="owner-message" id="pinMessage" role="status"></p>
-            <button type="submit">Unlock dashboard</button>
+            <button type="submit">Unlock owner dashboard</button>
           </form>
         </div>
         <div id="ownerDashboard" hidden>
-          <p class="eyebrow">OWNER DASHBOARD</p>
+          <p class="eyebrow">CONTROLS</p>
           <h2>Owner dashboard</h2>
           <div class="owner-tabs" role="tablist" aria-label="Owner dashboard tabs">
             <button type="button" class="owner-tab active" data-owner-tab="coupon" role="tab">Coupons</button>
@@ -326,6 +327,6 @@
         </form>
       </section>
     </div>
-    <script src="script.js?v=messages-link"></script>
+    <script src="script.js?v=coupon-contact"></script>
   </body>
 </html>
