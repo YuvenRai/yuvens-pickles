@@ -1338,19 +1338,6 @@ shopMessageForm.addEventListener("submit", async (event) => {
     saveMessage(customerMessage);
     saveMessage(blockReply);
     shopMessageInput.value = "";
-
-    try {
-      await fetch(`${SUPABASE_URL}/functions/v1/track-analytics`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: SUPABASE_PUBLISHABLE_KEY,
-        },
-        body: JSON.stringify({ action: "message", pin: "56990", blockReply: true, message: customerMessage }),
-      });
-    } catch {
-      // The local conversation remains available.
-    }
     return;
   }
 
