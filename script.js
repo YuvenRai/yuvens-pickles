@@ -212,26 +212,33 @@ function getBlockNoticeCode(timestamp) {
 }
 
 function generateBlockReply(text, reason = "") {
-  const normalized = String(text).trim().toLowerCase();
-  if (!normalized) return "Please tell me what you would like help with.";
+  const original = String(text).trim();
+  const normalized = original.toLowerCase();
+  if (!normalized) return "Hi! What would you like to talk about?";
   if (/^(thanks?|thank you|ty)\b/.test(normalized)) {
-    return "You're welcome.";
+    return "You're welcome! I'm glad I could help.";
   }
   if (/^(hi|hello|hey)\b/.test(normalized)) {
-    return "Hello! I'm Block. How can I help you?";
+    return "Hi! I'm Block. It's nice to hear from you — how can I help?";
   }
   if (/^(sorry|apologies)\b/.test(normalized)) {
-    return "Understood. Thank you for your message.";
+    return "No worries — thanks for reaching out.";
   }
   if (/^(why|reason|blocked)\b/.test(normalized) || normalized.includes("why am i blocked")) {
     return reason
-      ? `The block reason is: ${reason}`
-      : "The owner blocked this session, but did not provide a reason.";
+      ? `I understand you're asking why you were blocked. The reason is: ${reason}`
+      : "I understand you're asking why you were blocked. The owner did not provide a reason.";
   }
   if (/\b(unblock|remove block|let me back)\b/.test(normalized)) {
-    return "I received your request to be unblocked. The owner will review it.";
+    return "I understand — you want to be unblocked. Your request has been noted for the owner to review.";
   }
-  return `I received your message: "${String(text).trim()}". A block assistant is here to help until the owner reviews your session.`;
+  if (/\b(ok|okay|sure|fine)\b/.test(normalized)) {
+    return "Got it. I'm here if you need anything else.";
+  }
+  if (/[?!]$/.test(original)) {
+    return `You said: "${original}" I understand your concern, and I've noted it for the owner.`;
+  }
+  return `You said: "${original}" I've noted your message and will keep this chat available for the owner to review.`;
 }
 
 function saveCustomerBlockNotice(type, reason = "") {
