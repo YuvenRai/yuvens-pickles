@@ -193,6 +193,7 @@ async function loadSiteSettings() {
 }
 
 let customerBlocked = false;
+let customerBlockReason = "";
 
 async function loadBlockStatus() {
   try {
@@ -214,14 +215,24 @@ async function loadBlockStatus() {
         (!result.blocked.blocked_until ||
           new Date(result.blocked.blocked_until).getTime() > Date.now()),
       );
+      const reason = String(result.blocked?.reason || "").trim();
+      customerBlockReason = customerBlocked && reason && reason !== "Blocked by owner"
+        ? reason
+        : "";
       shopMessageInput.disabled = customerBlocked;
       shopMessageInput.placeholder = customerBlocked
-        ? "This session has been blocked."
+        ? customerBlockReason
+          ? `Blocked by owner: ${customerBlockReason}`
+          : "This session has been blocked by the owner."
         : "Write a message...";
       if (customerBlocked) {
-        toast.textContent = "This session has been blocked.";
+        const blockMessage = customerBlockReason
+          ? `You have been blocked by the owner. Reason: ${customerBlockReason}`
+          : "You have been blocked by the owner.";
+        toast.textContent = blockMessage;
         toast.classList.add("show");
       }
+      renderShopMessages();
     }
   } catch {
     // Keep the current in-page state if the block check fails.
@@ -258,12 +269,19 @@ function renderShopMessages(serverMessages) {
   const messages = [...byId.values()].sort((a, b) =>
     String(a.timestamp || "").localeCompare(String(b.timestamp || ""))
   );
-  shopMessageThread.innerHTML = messages.length
-    ? messages.map((message) => `
+  const messageHtml = messages.map((message) => `
       <div class="message-bubble ${message.sender === "owner" ? "owner-message" : "shop-message"}">
         <small>${message.sender === "owner" ? "Owner" : "You"} · ${escapeHtml(message.timestamp)}</small>
         <p>${escapeHtml(message.text)}</p>
-      </div>`).join("")
+      </div>`).join("");
+  const blockedHtml = customerBlocked
+    ? `<div class="message-bubble blocked-message" role="status">
+        <small>Block</small>
+        <p>You have been blocked by the owner.${customerBlockReason ? `<br><strong>Reason:</strong> ${escapeHtml(customerBlockReason)}` : ""}</p>
+      </div>`
+    : "";
+  shopMessageThread.innerHTML = messages.length || blockedHtml
+    ? `${messageHtml}${blockedHtml}`
     : "<p class=\"message-empty\">Send a message and the owner can reply here.</p>";
   shopMessageThread.scrollTop = shopMessageThread.scrollHeight;
 }
@@ -355,6 +373,7 @@ async function refreshCloudNotifications() {
 
 async function openMessages() {
   shopCustomerId.textContent = getOrCreateAnalyticsSession();
+  await loadBlockStatus();
   renderShopMessages();
   notificationCount.textContent = "0";
   notificationCount.hidden = true;
@@ -435,6 +454,7 @@ async function refreshShopMessages() {
       renderShopMessages(serverMessages);
       renderOwnerMessages(serverMessages);
       updateNotificationCount();
+      await loadBlockStatus();
     }
   } catch {
     // The local conversation remains available.
@@ -1175,7 +1195,9 @@ deleteTestConversations.addEventListener("click", async () => {
 shopMessageForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (customerBlocked) {
-    toast.textContent = "This session has been blocked.";
+    toast.textContent = customerBlockReason
+      ? `You have been blocked by the owner. Reason: ${customerBlockReason}`
+      : "You have been blocked by the owner.";
     toast.classList.add("show");
     return;
   }
