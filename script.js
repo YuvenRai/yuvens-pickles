@@ -492,6 +492,9 @@ async function openMessages() {
   messageModalOverlay.hidden = false;
   document.body.style.overflow = "hidden";
   shopMessageInput.focus();
+  if (window.location.hash !== "#messages") {
+    window.history.pushState(null, "", "#messages");
+  }
 
   try {
     const response = await fetch(`${SUPABASE_URL}/functions/v1/track-analytics`, {
@@ -528,6 +531,9 @@ async function openMessages() {
 function closeMessages() {
   messageModalOverlay.hidden = true;
   document.body.style.overflow = "";
+  if (window.location.hash === "#messages") {
+    window.history.pushState(null, "", window.location.pathname + window.location.search);
+  }
   notificationButton.focus();
 }
 
@@ -1564,6 +1570,18 @@ window.addEventListener("storage", (event) => {
   renderOwnerMessages();
   updateNotificationCount();
 });
+
+window.addEventListener("hashchange", () => {
+  if (window.location.hash === "#messages") {
+    openMessages();
+  } else if (!messageModalOverlay.hidden) {
+    closeMessages();
+  }
+});
+
+if (window.location.hash === "#messages") {
+  openMessages();
+}
 
 approvalForm.addEventListener("submit", async (event) => {
   event.preventDefault();
