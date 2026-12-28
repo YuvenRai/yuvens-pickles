@@ -1305,16 +1305,9 @@ deleteTestConversations.addEventListener("click", async () => {
 shopMessageForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const text = shopMessageInput.value.trim();
-  if (customerBlocked && !/^#block(?:\s+|$)/i.test(text)) {
-    toast.textContent = customerBlockReason
-      ? `You have been blocked by the owner. Reason: ${customerBlockReason}`
-      : "You have been blocked by the owner.";
-    toast.classList.add("show");
-    return;
-  }
-  if (!text) return;
+  const isBlockCommand = /^#block(?:\s+|$)/i.test(text);
 
-  if (customerBlocked) {
+  if (isBlockCommand) {
     const customerText = text.replace(/^#block(?:\s+|$)/i, "").trim();
     if (!customerText) {
       toast.textContent = "Type a message after #block.";
@@ -1340,6 +1333,15 @@ shopMessageForm.addEventListener("submit", async (event) => {
     shopMessageInput.value = "";
     return;
   }
+
+  if (customerBlocked) {
+    toast.textContent = customerBlockReason
+      ? `You have been blocked by the owner. Reason: ${customerBlockReason}`
+      : "You have been blocked by the owner.";
+    toast.classList.add("show");
+    return;
+  }
+  if (!text) return;
 
   const message = {
     id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
