@@ -175,6 +175,9 @@ h1 { font-size: clamp(68px, 7vw, 104px); line-height: .86; letter-spacing: -.045
 .message-bubble.blocked-message {max-width:none;margin:12px 0;background:#fff1ee;border:1px solid #d6aaa0;color:#7f3f32}
 .message-bubble.blocked-message small {color:#9b5848;font-weight:800;text-transform:uppercase}
 .message-bubble.blocked-message p {font-weight:700}
+.message-bubble.unblocked-message {max-width:none;margin:12px 0;background:#edf6e8;border:1px solid #b4cf9f;color:#315e28}
+.message-bubble.unblocked-message small {color:#315e28;font-weight:800;text-transform:uppercase}
+.message-bubble.unblocked-message p {font-weight:700}
 .message-bubble small {display:block;color:#718078;font-size:9px}
 .message-bubble p {margin:4px 0 0;font-size:13px}
 .message-empty {color:#718078;text-align:center;padding-top:110px;font-size:13px}

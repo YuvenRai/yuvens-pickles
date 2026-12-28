@@ -194,6 +194,7 @@ async function loadSiteSettings() {
 
 let customerBlocked = false;
 let customerBlockReason = "";
+let customerUnblockedNotice = "";
 
 async function loadBlockStatus() {
   try {
@@ -215,6 +216,40 @@ async function loadBlockStatus() {
         (!result.blocked.blocked_until ||
           new Date(result.blocked.blocked_until).getTime() > Date.now()),
       );
+      let previouslyBlocked = false;
+      try {
+        previouslyBlocked = localStorage.getItem("yuvenCustomerWasBlocked") === "true";
+      } catch {
+        previouslyBlocked = false;
+      }
+      if (customerBlocked) {
+        customerUnblockedNotice = "";
+        try {
+          localStorage.removeItem("yuvenCustomerUnblockedNotice");
+        } catch {
+          // The notice remains unavailable in memory.
+        }
+      } else if (previouslyBlocked) {
+        customerUnblockedNotice = "You have been unblocked by the owner.";
+        try {
+          localStorage.setItem("yuvenCustomerUnblockedNotice", customerUnblockedNotice);
+        } catch {
+          // The notice remains available in the current page session.
+        }
+        toast.textContent = customerUnblockedNotice;
+        toast.classList.add("show");
+      } else {
+        try {
+          customerUnblockedNotice = localStorage.getItem("yuvenCustomerUnblockedNotice") || "";
+        } catch {
+          customerUnblockedNotice = "";
+        }
+      }
+      try {
+        localStorage.setItem("yuvenCustomerWasBlocked", customerBlocked ? "true" : "false");
+      } catch {
+        // Block status remains available in memory for this page.
+      }
       const reason = String(result.blocked?.reason || "").trim();
       customerBlockReason = customerBlocked && reason && reason !== "Blocked by owner"
         ? reason
@@ -280,8 +315,14 @@ function renderShopMessages(serverMessages) {
         <p>You have been blocked by the owner.${customerBlockReason ? `<br><strong>Reason:</strong> ${escapeHtml(customerBlockReason)}` : ""}</p>
       </div>`
     : "";
-  shopMessageThread.innerHTML = messages.length || blockedHtml
-    ? `${messageHtml}${blockedHtml}`
+  const unblockedHtml = !customerBlocked && customerUnblockedNotice
+    ? `<div class="message-bubble unblocked-message" role="status">
+        <small>Block</small>
+        <p>${escapeHtml(customerUnblockedNotice)}</p>
+      </div>`
+    : "";
+  shopMessageThread.innerHTML = messages.length || blockedHtml || unblockedHtml
+    ? `${messageHtml}${blockedHtml}${unblockedHtml}`
     : "<p class=\"message-empty\">Send a message and the owner can reply here.</p>";
   shopMessageThread.scrollTop = shopMessageThread.scrollHeight;
 }
