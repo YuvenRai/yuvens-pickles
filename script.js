@@ -219,7 +219,7 @@ function generateBlockReply(text, reason = "") {
     return "You're welcome! I'm glad I could help.";
   }
   if (/^(hi|hello|hey)\b/.test(normalized)) {
-    return "Hi! I'm Block. It's nice to hear from you — how can I help?";
+    return "Hi, I'm Block. I block people when the owner tells me to block them through the system.";
   }
   if (/^(sorry|apologies)\b/.test(normalized)) {
     return "No worries — thanks for reaching out.";
