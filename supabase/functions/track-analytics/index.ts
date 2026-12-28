@@ -4,30 +4,6 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-function generateBlockReply(text: string, reason = "") {
-  const original = text.trim();
-  const normalized = original.toLowerCase();
-  if (!normalized) return "Hi! What would you like to talk about?";
-  if (/^(thanks?|thank you|ty)\b/.test(normalized)) return "You're welcome! I'm glad I could help.";
-  if (/^(hi|hello|hey)\b/.test(normalized)) return "Hi, I'm Block. I block people when the owner tells me to block them through the system.";
-  if (/^(sorry|apologies)\b/.test(normalized)) return "No worries — thanks for reaching out.";
-  if (/^(why|reason|blocked)\b/.test(normalized) || normalized.includes("why am i blocked")) {
-    return reason
-      ? `I understand you're asking why you were blocked. The reason is: ${reason}`
-      : "I understand you're asking why you were blocked. The owner did not provide a reason.";
-  }
-  if (/\b(unblock|remove block|let me back)\b/.test(normalized)) {
-    return "I understand — you want to be unblocked. Your request has been noted for the owner to review.";
-  }
-  if (/\b(ok|okay|sure|fine)\b/.test(normalized)) {
-    return "Got it. I'm here if you need anything else.";
-  }
-  if (/[?!]$/.test(original)) {
-    return `You said: "${original}" I understand your concern, and I've noted it for the owner.`;
-  }
-  return `You said: "${original}" I've noted your message and will keep this chat available for the owner to review.`;
-}
-
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -52,6 +28,29 @@ Deno.serve(async (request) => {
         });
       }
 
+      if (action === "cart_add") {
+        const blockResponse = await fetch(
+          `${supabaseUrl}/rest/v1/blocked_sessions?session_id=eq.${encodeURIComponent(sessionId)}&select=session_id,blocked_until&limit=1`,
+          {
+            headers: {
+              apikey: serviceRoleKey,
+              Authorization: `Bearer ${serviceRoleKey}`,
+            },
+          },
+        );
+        if (!blockResponse.ok) throw new Error(await blockResponse.text());
+        const blockedRows = await blockResponse.json();
+        const activeBlock = blockedRows.find((row: { blocked_until?: string | null }) =>
+          !row.blocked_until || new Date(row.blocked_until).getTime() > Date.now(),
+        );
+        if (activeBlock) {
+          return new Response(JSON.stringify({ error: "This customer session is blocked" }), {
+            status: 403,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      }
+
       const response = await fetch(`${supabaseUrl}/rest/v1/analytics_events`, {
         method: "POST",
         headers: {
@@ -68,30 +67,6 @@ Deno.serve(async (request) => {
 
       if (!response.ok) {
         throw new Error(await response.text());
-      }
-
-      if (sender === "customer" && body.blockReply === true) {
-        const reason = String(activeBlock?.reason || "").trim();
-        const blockReplyText = generateBlockReply(text, reason);
-        const blockReply = {
-          id: `${id}-block`,
-          session_id: sessionId,
-          recipient_session_id: null,
-          sender: "block",
-          text: blockReplyText,
-          timestamp: new Date(Date.now() + 1).toISOString(),
-        };
-        const blockReplyResponse = await fetch(`${supabaseUrl}/rest/v1/messages`, {
-          method: "POST",
-          headers: {
-            apikey: serviceRoleKey,
-            Authorization: `Bearer ${serviceRoleKey}`,
-            "Content-Type": "application/json",
-            Prefer: "resolution=merge-duplicates,return=minimal",
-          },
-          body: JSON.stringify(blockReply),
-        });
-        if (!blockReplyResponse.ok) throw new Error(await blockReplyResponse.text());
       }
 
       return new Response(JSON.stringify({ success: true }), {
@@ -181,7 +156,7 @@ Deno.serve(async (request) => {
         activeBlock = blockedRows.find((row: { blocked_until?: string | null }) =>
           !row.blocked_until || new Date(row.blocked_until).getTime() > Date.now(),
         );
-        if (activeBlock && body.blockReply !== true) {
+        if (activeBlock) {
           return new Response(JSON.stringify({ error: "This customer session is blocked" }), {
             status: 403,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -328,6 +303,26 @@ Deno.serve(async (request) => {
       if (!sessionId) {
         return new Response(JSON.stringify({ error: "Missing session ID" }), {
           status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const blockResponse = await fetch(
+        `${supabaseUrl}/rest/v1/blocked_sessions?session_id=eq.${encodeURIComponent(sessionId)}&select=session_id,blocked_until&limit=1`,
+        {
+          headers: {
+            apikey: serviceRoleKey,
+            Authorization: `Bearer ${serviceRoleKey}`,
+          },
+        },
+      );
+      if (!blockResponse.ok) throw new Error(await blockResponse.text());
+      const blockedRows = await blockResponse.json();
+      const activeBlock = blockedRows.find((row: { blocked_until?: string | null }) =>
+        !row.blocked_until || new Date(row.blocked_until).getTime() > Date.now(),
+      );
+      if (activeBlock) {
+        return new Response(JSON.stringify({ cart: {}, appliedCoupons: [], blocked: true }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }

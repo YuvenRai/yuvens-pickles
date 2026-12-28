@@ -314,11 +314,9 @@ async function loadBlockStatus() {
       } catch {
         // Block status remains available in memory for this page.
       }
-      shopMessageInput.disabled = false;
+      shopMessageInput.disabled = customerBlocked;
       shopMessageInput.placeholder = customerBlocked
-        ? customerBlockReason
-          ? `#block ${customerBlockReason}`
-          : "Use #block followed by your message"
+        ? "Messaging is disabled for this blocked session."
         : "Write a message...";
       if (customerBlocked) {
         const blockMessage = customerBlockReason
@@ -326,6 +324,10 @@ async function loadBlockStatus() {
           : "You have been blocked by the owner.";
         toast.textContent = blockMessage;
         toast.classList.add("show");
+        Object.keys(cart).forEach((name) => delete cart[name]);
+        appliedCoupons = [];
+        renderCart();
+        renderAppliedCoupons();
       }
       renderShopMessages();
     }
@@ -801,6 +803,7 @@ async function loadCloudState() {
       Object.keys(cart).forEach((name) => delete cart[name]);
       Object.assign(cart, result.cart || {});
       appliedCoupons = Array.isArray(result.appliedCoupons) ? result.appliedCoupons : [];
+      if (result.blocked) customerBlocked = true;
       renderCart();
       renderAppliedCoupons();
     }
@@ -911,6 +914,11 @@ function renderCart() {
 
 document.querySelectorAll(".add-button").forEach((button) => {
   button.addEventListener("click", () => {
+    if (customerBlocked) {
+      toast.textContent = "Your session is blocked. Cart actions are not allowed.";
+      toast.classList.add("show");
+      return;
+    }
     const name = button.dataset.name;
     cart[name] = (cart[name] || 0) + 1;
     sendAnalytics("cart_add");
@@ -926,6 +934,11 @@ document.querySelectorAll(".add-button").forEach((button) => {
 cartItems.addEventListener("click", (event) => {
   const button = event.target.closest("[data-action]");
   if (!button) return;
+  if (customerBlocked) {
+    toast.textContent = "Your session is blocked. Cart actions are not allowed.";
+    toast.classList.add("show");
+    return;
+  }
   const name = button.dataset.name;
   if (button.dataset.action === "increase") cart[name] += 1;
   if (button.dataset.action === "decrease") cart[name] -= 1;
@@ -951,6 +964,12 @@ document.addEventListener("keydown", (event) => {
   }
 });
 checkoutButton.addEventListener("click", () => {
+  if (customerBlocked) {
+    closeCart();
+    toast.textContent = "Your session is blocked. Checkout is not allowed.";
+    toast.classList.add("show");
+    return;
+  }
   closeCart();
   openCheckout();
 });
@@ -1003,6 +1022,11 @@ continueShopping.addEventListener("click", () => {
 
 couponForm.addEventListener("submit", (event) => {
   event.preventDefault();
+  if (customerBlocked) {
+    couponMessage.textContent = "Coupon use is disabled for blocked sessions.";
+    couponMessage.className = "coupon-message invalid";
+    return;
+  }
   const code = couponCode.value.trim().toUpperCase();
   if (!coupons[code] || (couponRemaining[code] !== undefined && couponRemaining[code] <= 0)) {
     couponMessage.textContent = "That coupon code is not valid.";
@@ -1305,35 +1329,6 @@ deleteTestConversations.addEventListener("click", async () => {
 shopMessageForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const text = shopMessageInput.value.trim();
-  const isBlockCommand = /^#block(?:\s+|$)/i.test(text);
-
-  if (isBlockCommand) {
-    const customerText = text.replace(/^#block(?:\s+|$)/i, "").trim();
-    if (!customerText) {
-      toast.textContent = "Type a message after #block.";
-      toast.classList.add("show");
-      return;
-    }
-    const customerMessage = {
-      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-      sessionId: getOrCreateAnalyticsSession(),
-      sender: "customer",
-      text: customerText,
-      timestamp: new Date().toISOString(),
-    };
-    const blockReply = {
-      id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-block`,
-      sessionId: getOrCreateAnalyticsSession(),
-      sender: "block",
-      text: generateBlockReply(customerText, customerBlockReason),
-      timestamp: new Date(Date.now() + 1).toISOString(),
-    };
-    saveMessage(customerMessage);
-    saveMessage(blockReply);
-    shopMessageInput.value = "";
-    return;
-  }
-
   if (customerBlocked) {
     toast.textContent = customerBlockReason
       ? `You have been blocked by the owner. Reason: ${customerBlockReason}`
@@ -1572,6 +1567,11 @@ window.addEventListener("storage", (event) => {
 
 approvalForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (customerBlocked) {
+    demoLinkResult.hidden = false;
+    demoLinkResult.innerHTML = "<p><strong>Checkout is disabled</strong></p><p class=\"checkout-safety\">Your session is blocked.</p>";
+    return;
+  }
   if (!checkoutEmail.checkValidity()) {
     checkoutEmail.reportValidity();
     return;

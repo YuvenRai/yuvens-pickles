@@ -60,6 +60,29 @@ Deno.serve(async (request) => {
       });
     }
 
+    if (sessionId) {
+      const blockResponse = await fetch(
+        `${supabaseUrl}/rest/v1/blocked_sessions?session_id=eq.${encodeURIComponent(sessionId)}&select=session_id,blocked_until&limit=1`,
+        {
+          headers: {
+            apikey: serviceRoleKey,
+            Authorization: `Bearer ${serviceRoleKey}`,
+          },
+        },
+      );
+      if (!blockResponse.ok) throw new Error(await blockResponse.text());
+      const blockedRows = await blockResponse.json();
+      const activeBlock = blockedRows.find((row: { blocked_until?: string | null }) =>
+        !row.blocked_until || new Date(row.blocked_until).getTime() > Date.now(),
+      );
+      if (activeBlock) {
+        return new Response(JSON.stringify({ error: "This customer session is blocked" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     const notificationResponse = await fetch(`${supabaseUrl}/rest/v1/notifications`, {
       method: "POST",
       headers: {
