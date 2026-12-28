@@ -209,7 +209,16 @@ function saveCustomerBlockNotice(type, reason = "") {
   const latest = notices
     .filter((notice) => notice.sessionId === sessionId)
     .slice(-1)[0];
-  if (latest?.type === type) return;
+  if (latest?.type === type) {
+    if (type === "blocked" && reason && latest.reason !== reason) {
+      latest.reason = reason;
+      localStorage.setItem(
+        "yuvenCustomerBlockNotices",
+        JSON.stringify(notices.slice(-100)),
+      );
+    }
+    return;
+  }
   notices.push({
     id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
     sessionId,
@@ -1482,7 +1491,7 @@ window.setInterval(() => {
 }, 5000);
 
 window.addEventListener("storage", (event) => {
-  if (event.key !== "yuvenMessages") return;
+  if (!["yuvenMessages", "yuvenCustomerBlockNotices"].includes(event.key)) return;
   renderShopMessages();
   renderOwnerMessages();
   updateNotificationCount();
