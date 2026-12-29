@@ -1605,23 +1605,36 @@ approvalForm.addEventListener("submit", async (event) => {
   submitButton.textContent = "Submitting...";
 
   try {
-    const response = await fetch(`${SUPABASE_URL}/functions/v1/send-order-preview`, {
+        const itemSummary = items
+      .map((item) => `${item.quantity}x ${item.name} ($${item.quantity * item.unitPrice})`)
+      .join(", ");
+
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/notifications`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+        "Prefer": "return=minimal",
       },
       body: JSON.stringify({
-        email: checkoutEmail.value.trim(),
-        sessionId: getOrCreateAnalyticsSession(),
-        items,
+        id: crypto.randomUUID(),
+        recipient: "owner",
+        session_id: getOrCreateAnalyticsSession() || null,
+        type: "order_preview",
+        title: "New order preview",
+        body: `${checkoutEmail.value.trim()} ordered: ${itemSummary}`,
       }),
     });
 
-    const result = await response.json().catch(() => ({}));
     if (!response.ok) {
-      throw new Error(result.resend || result.error || "Submission failed");
+      const result = await response.json().catch(() => ({}));
+      throw new Error(result.message || result.error || "Submission failed");
     }
+
+    appliedCoupons.forEach((code) => {
+      if (code !== "YUVEN10" && couponRemaining[code] > 0) {
+
 
     appliedCoupons.forEach((code) => {
       if (code !== "YUVEN10" && couponRemaining[code] > 0) {
